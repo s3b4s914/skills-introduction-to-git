@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Simulacro SAA-C03</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@400;500;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: sala de examen seria y tranquila, como un cuadernillo de prueba bien impreso
+   IDEA: la hoja de respuestas de un examen de certificación, compartida por dos personas
+   PICTURE: la barra de pesos de los 4 dominios y, en el examen, la propia pregunta y su rejilla de 65 casillas
+   COLOUR and TYPE: rosa pálido de periódico, tinta, teal y granate; Libre Franklin 800 + 400
+   LAYOUT: portada con título y barra de dominios, sala debajo; examen en una columna con barra fija arriba */
+:root{color-scheme:light dark;--bg:light-dark(#ffe3dc,#1c1512);--card:light-dark(#fff6f3,#271e1a);--ink:light-dark(#1a1817,#f4e9e4);--mute:light-dark(#6b5f5a,#b8a8a1);--line:light-dark(#e9c7bd,#3c2f29);--teal:light-dark(#0d7680,#4fb3bb);--claret:light-dark(#990f3d,#e0567f);--d1:light-dark(#0d7680,#4fb3bb);--d2:light-dark(#990f3d,#e0567f);--d3:light-dark(#1a1817,#f4e9e4);--d4:light-dark(#b0773a,#e0a764);--ok:light-dark(#0b6b3a,#5fcf8f);--bad:light-dark(#b3261e,#ff7b72)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Libre Franklin",system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(24px,4vw,56px) max(5vw,16px)}
+.wrap{max-width:1100px;margin:0 auto}
+h1,h2,h3{font-weight:800;line-height:1.08;text-wrap:balance;margin:0}
+h1{font-size:clamp(32px,5vw,50px)}h2{font-size:clamp(22px,3vw,30px)}h3{font-size:18px}
+p{margin:.5em 0}.mute{color:var(--mute)}.small{font-size:14px}
+button{font:inherit;cursor:pointer;min-height:44px;border-radius:8px;border:2px solid var(--ink);background:transparent;color:var(--ink);padding:8px 16px;font-weight:600}
+button.pri{background:var(--ink);color:var(--bg)}button.tl{background:var(--teal);border-color:var(--teal);color:#fff}
+button:focus-visible,label.opt:focus-within{outline:3px solid var(--teal);outline-offset:2px}
+button:disabled{opacity:.45;cursor:not-allowed}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:clamp(24px,4vw,56px);align-items:start}
+.facts{display:flex;flex-wrap:wrap;gap:8px 22px;margin:18px 0}.facts b{display:block;font-size:28px;font-weight:800;line-height:1.1}
+.stackbar{display:flex;height:64px;border-radius:10px;overflow:hidden;margin:14px 0 18px}
+.stackbar div{display:flex;align-items:flex-end;padding:8px;color:#fff;font-weight:800;font-size:18px}
+.dom{display:grid;grid-template-columns:14px minmax(0,1fr) auto;gap:12px;padding:12px 0;border-top:1px solid var(--line);align-items:start}
+.sw{width:14px;height:14px;border-radius:3px;margin-top:5px}
+.dom small{display:block;color:var(--mute);font-size:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:clamp(16px,3vw,28px)}
+.sala{display:grid;gap:8px;margin-top:10px}
+.pp{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;padding:10px 12px;border:1px solid var(--line);border-radius:10px}
+.pill{font-size:13px;font-weight:600;padding:3px 9px;border-radius:99px;white-space:nowrap;border:1px solid currentColor}
+.ok{color:var(--ok)}.bad{color:var(--bad)}
+.note{font-size:14px;color:var(--mute);margin-top:8px}
+.top{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:2px solid var(--ink);padding:10px max(5vw,16px)}
+.top .wrap{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;justify-content:space-between}
+.timer{font-size:24px;font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap}
+.timer.low{color:var(--bad)}
+.prog{height:6px;background:var(--line);border-radius:4px;overflow:hidden;flex:1 1 160px}.prog i{display:block;height:100%;background:var(--teal)}
+.qmeta{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:14px;color:var(--mute);margin-bottom:10px}
+.qtext{font-size:19px;line-height:1.5;margin:6px 0 4px;max-width:70ch}
+.choose{font-weight:700;color:var(--claret);margin:4px 0 12px}
+label.opt{display:grid;grid-template-columns:32px minmax(0,1fr);gap:10px;align-items:start;padding:12px 14px;border:2px solid var(--line);border-radius:10px;margin:8px 0;cursor:pointer;background:var(--card)}
+label.opt input{position:absolute;opacity:0;pointer-events:none}
+label.opt .lt{width:30px;height:30px;border-radius:50%;border:2px solid var(--ink);display:grid;place-items:center;font-weight:800;font-size:14px}
+label.opt.sel{border-color:var(--ink)}label.opt.sel .lt{background:var(--ink);color:var(--bg)}
+label.opt.right{border-color:var(--ok)}label.opt.right .lt{background:var(--ok);border-color:var(--ok);color:#fff}
+label.opt.wrong{border-color:var(--bad)}label.opt.wrong .lt{background:var(--bad);border-color:var(--bad);color:#fff}
+.vote{grid-column:2;display:grid;grid-template-columns:minmax(0,1fr) 52px;gap:8px;align-items:center;font-size:13px;color:var(--mute)}
+.vote .b{height:8px;background:var(--line);border-radius:4px;overflow:hidden}.vote .b i{display:block;height:100%;background:var(--teal)}
+.vote span{text-align:right;font-variant-numeric:tabular-nums}
+.who{grid-column:2;font-size:13px;color:var(--mute)}
+.expl{border-left:4px solid var(--teal);padding:10px 14px;margin:14px 0;background:var(--card);border-radius:0 10px 10px 0}
+.verdict{font-weight:800;font-size:18px}
+.nav{display:grid;grid-template-columns:repeat(auto-fill,minmax(40px,1fr));gap:6px;margin-top:18px}
+.nav button{min-height:40px;padding:0;font-size:13px;border-width:1px;border-color:var(--line);background:var(--card)}
+.nav button.ans{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.nav button.fl{box-shadow:inset 0 -4px 0 var(--d4)}
+.nav button.cur{outline:3px solid var(--teal);outline-offset:1px}
+.nav button.r{background:var(--ok);border-color:var(--ok);color:#fff}.nav button.w{background:var(--bad);border-color:var(--bad);color:#fff}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px;color:var(--mute);margin-top:8px}
+.big{font-size:clamp(64px,12vw,120px);font-weight:800;line-height:1;font-variant-numeric:tabular-nums}
+.res{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:clamp(20px,4vw,48px);align-items:start}
+.dbar{margin:12px 0}.dbar .t{display:flex;justify-content:space-between;gap:10px;font-size:15px}
+.dbar .b{height:12px;background:var(--line);border-radius:6px;overflow:hidden;margin-top:4px}.dbar .b i{display:block;height:100%}
+.rv{border-top:1px solid var(--line);padding:18px 0}
+dialog{border:2px solid var(--ink);border-radius:14px;background:var(--card);color:var(--ink);max-width:440px;width:calc(100% - 32px)}
+dialog::backdrop{background:rgba(0,0,0,.45)}
+.hide{display:none!important}
+@media(max-width:760px){.hero,.res{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.qtext{font-size:17px}.timer{font-size:20px}}
+@media(prefers-reduced-motion:no-preference){label.opt{transition:border-color .15s}.prog i,.dbar .b i,.vote .b i{transition:width .4s}}
+</style>
+</head>
+<body>
+
+<section id="vStart" class="band">
+ <div class="wrap">
+  <div class="hero">
+   <div>
+    <h1>Simulacro AWS Solutions Architect – Associate</h1>
+    <p class="mute">Práctica no oficial alineada con la guía de examen SAA-C03 vigente en 2026. Preguntas originales, sin afiliación con AWS.</p>
+    <div class="facts">
+     <div><b>65</b><span class="mute small">preguntas</span></div>
+     <div><b>130</b><span class="mute small">minutos</span></div>
+     <div><b>720</b><span class="mute small">mínimo para aprobar (de 1.000)</span></div>
+    </div>
+    <div id="startBtns" class="row"></div>
+    <p class="note">En el examen real, 15 de las 65 preguntas no puntúan y no se identifican; aquí se califican todas. Las de respuesta múltiple solo cuentan si eliges todas las correctas y ninguna incorrecta.</p>
+   </div>
+   <div>
+    <h3>Peso de cada dominio en la nota</h3>
+    <div class="stackbar" id="stack"></div>
+    <div id="doms"></div>
+   </div>
+  </div>
+ </div>
+</section>
+
+<section id="vSala" class="band" style="padding-top:0">
+ <div class="wrap card">
+  <div class="row" style="justify-content:space-between"><h2>Sala de estudio</h2><span id="salaState" class="small mute">Conectando…</span></div>
+  <p class="small mute">Cada persona que abra esta página guarda aquí su intento. Así ves el avance y la nota de tu compañero, y en cada pregunta qué porcentaje de la sala eligió cada opción.</p>
+  <div id="sala" class="sala"></div>
+ </div>
+</section>
+
+<div id="vExam" class="hide">
+ <div class="top"><div class="wrap">
+  <div class="row"><span id="timer" class="timer"></span><span id="modeTag" class="pill"></span></div>
+  <div class="prog"><i id="progBar" style="width:0"></i></div>
+  <span id="progTxt" class="small mute"></span>
+  <div class="row"><button id="bHome">Inicio</button><button id="bFinish" class="pri">Finalizar</button></div>
+ </div></div>
+ <section class="band"><div class="wrap">
+  <div id="mates" class="small mute" style="margin-bottom:10px"></div>
+  <div class="card" id="qCard"></div>
+  <div class="row" style="justify-content:space-between;margin-top:14px">
+   <button id="bPrev">← Anterior</button>
+   <div class="row"><button id="bFlag">Marcar para revisar</button><button id="bCheck" class="tl">Comprobar</button></div>
+   <button id="bNext" class="pri">Siguiente →</button>
+  </div>
+  <div class="nav" id="nav"></div>
+  <div class="legend"><span>■ respondida</span><span style="color:var(--d4)">▁ marcada</span><span>Teclas: ← → para moverte, A–E para elegir</span></div>
+ </div></section>
+</div>
+
+<section id="vRes" class="band hide">
+ <div class="wrap">
+  <div class="res">
+   <div>
+    <p class="mute" id="resWhen"></p>
+    <div class="big" id="resScore"></div>
+    <p class="verdict" id="resVerdict"></p>
+    <p id="resDetail"></p>
+    <div class="row" style="margin-top:14px"><button id="bNewExam" class="pri">Nuevo examen</button><button id="bNewPrac">Nueva práctica</button><button id="bHome2">Inicio</button></div>
+    <p class="note">Nota escalada = 100 + 900 × aciertos/65. AWS no publica su conversión exacta; esto es una aproximación.</p>
+   </div>
+   <div><h3>Resultado por dominio</h3><div id="resDoms"></div><h3 style="margin-top:22px">Historial y sala</h3><div id="resSala" class="sala"></div></div>
+  </div>
+  <div class="row" style="justify-content:space-between;margin-top:36px"><h2>Revisión</h2>
+   <div class="row"><button id="fAll" class="pri">Todas</button><button id="fWrong">Solo falladas</button></div></div>
+  <div id="review"></div>
+ </div>
+</section>
+
+<dialog id="dlg"><p id="dlgTxt"></p><div class="row" style="justify-content:flex-end"><button id="dlgNo">Cancelar</button><button id="dlgYes" class="pri">Confirmar</button></div></dialog>
+
+<script>
+{
+const DOM={1:["Diseño de arquitecturas seguras",30,"var(--d1)","IAM, multi-cuenta, VPC, cifrado, protección de datos"],2:["Diseño de arquitecturas resilientes",26,"var(--d2)","Desacoplamiento, alta disponibilidad, recuperación ante desastres"],3:["Diseño de arquitecturas de alto rendimiento",24,"var(--d3)","Almacenamiento, cómputo, bases de datos, red, ingesta de datos"],4:["Diseño de arquitecturas optimizadas en costos",20,"var(--d4)","Almacenamiento, cómputo, bases de datos y red al menor costo"]};
+const Q=[
+// ===== Dominio 1 =====
+{d:1,q:"Una startup acaba de crear su cuenta de AWS. El equipo de seguridad quiere proteger el usuario raíz según las prácticas recomendadas de AWS. ¿Qué acciones debe tomar?",o:["Habilitar MFA para el usuario raíz.","Crear claves de acceso para el usuario raíz y guardarlas en AWS Secrets Manager.","Usar identidades de IAM Identity Center con permisos administrativos para el trabajo diario y reservar el usuario raíz para las tareas que lo exigen.","Compartir la contraseña del usuario raíz con el equipo de operaciones mediante un gestor de contraseñas.","Adjuntar una política de IAM al usuario raíz que limite sus permisos."],a:[0,2],e:"El usuario raíz se protege con MFA y no se usa para el trabajo diario. No se le deben crear claves de acceso, sus credenciales no se comparten y no admite políticas de IAM (en cuentas miembro solo lo limitan las SCP)."},
+{d:1,q:"Una empresa usa AWS Organizations con decenas de cuentas. Necesita impedir que cualquier identidad de las cuentas de la OU «Producción», incluidos los administradores de cada cuenta, detenga o elimine los registros de AWS CloudTrail. ¿Qué solución cumple el requisito con el MENOR esfuerzo operativo?",o:["Crear una política de control de servicios (SCP) que deniegue cloudtrail:StopLogging y cloudtrail:DeleteTrail y adjuntarla a la OU Producción.","Crear en cada cuenta una política de IAM que deniegue esas acciones y adjuntarla a todos los usuarios y roles.","Configurar una regla de AWS Config que vuelva a activar CloudTrail cuando se detenga.","Habilitar Amazon GuardDuty para detectar cuándo alguien detiene CloudTrail."],a:[0],e:"Una SCP fija el máximo de permisos de todas las identidades de las cuentas de la OU, administradores incluidos, y se gestiona en un solo lugar. Las políticas de IAM por cuenta las puede quitar un administrador; Config corrige después del hecho y GuardDuty solo detecta."},
+{d:1,q:"Una aplicación que se ejecuta en instancias Amazon EC2 necesita leer objetos de un bucket de Amazon S3. La política de seguridad prohíbe guardar credenciales de larga duración en las instancias. ¿Qué debe hacer el arquitecto?",o:["Crear un usuario de IAM, generar claves de acceso y guardarlas en el archivo de configuración de la aplicación.","Crear un rol de IAM con permisos de lectura sobre el bucket y asociarlo a las instancias mediante un perfil de instancia.","Guardar las claves de acceso como variables de entorno en los datos de usuario de EC2.","Hacer público el bucket y restringirlo con una ACL por dirección IP."],a:[1],e:"Un rol de IAM con perfil de instancia entrega credenciales temporales que se rotan automáticamente a través del servicio de metadatos. Las demás opciones dejan credenciales de larga duración en la instancia o exponen los datos."},
+{d:1,q:"Una empresa tiene la cuenta A (herramientas) y la cuenta B (producción). Los desarrolladores que inician sesión en la cuenta A necesitan acceso temporal de solo lectura a recursos de la cuenta B, sin crear usuarios en B. ¿Qué pasos deben realizarse?",o:["Crear en la cuenta B un rol de IAM con permisos de solo lectura y una política de confianza que permita a la cuenta A asumirlo.","Crear usuarios de IAM en la cuenta B para cada desarrollador.","Conceder a los desarrolladores de la cuenta A el permiso sts:AssumeRole sobre el ARN del rol de la cuenta B.","Compartir las credenciales del usuario raíz de la cuenta B mediante AWS Secrets Manager.","Configurar una interconexión de VPC (VPC peering) entre las VPC de ambas cuentas."],a:[0,2],e:"El acceso entre cuentas con roles necesita las dos partes: la política de confianza del rol en B que confía en A, y el permiso sts:AssumeRole en A. VPC peering es conectividad de red, no autorización de IAM."},
+{d:1,q:"Una empresa gestiona sus identidades en Microsoft Active Directory local. Quiere que los empleados inicien sesión una sola vez y accedan a varias cuentas de AWS de su organización, con permisos distintos según su grupo de AD. ¿Qué solución cumple los requisitos?",o:["Crear usuarios de IAM en cada cuenta y sincronizar las contraseñas con un script.","Configurar AWS IAM Identity Center con Active Directory como fuente de identidad (con AD Connector o AWS Managed Microsoft AD) y asignar conjuntos de permisos por grupo.","Usar grupos de usuarios de Amazon Cognito con un proveedor de identidad social.","Crear un rol de IAM por empleado con una política de confianza basada en su dirección IP."],a:[1],e:"IAM Identity Center ofrece inicio de sesión único a varias cuentas de AWS Organizations y se federa con AD; los conjuntos de permisos se asignan por grupo. Cognito está pensado para clientes de aplicaciones, no para empleados."},
+{d:1,q:"Una función AWS Lambda se conecta a Amazon RDS for PostgreSQL. Las credenciales de la base de datos deben estar cifradas y rotarse automáticamente cada 30 días, sin cambiar el código cuando roten. ¿Qué solución cumple los requisitos?",o:["Guardar las credenciales en un parámetro de tipo String de AWS Systems Manager Parameter Store.","Guardar las credenciales en AWS Secrets Manager con rotación automática y hacer que la función lea el secreto en tiempo de ejecución.","Guardar las credenciales en variables de entorno de Lambda cifradas con AWS KMS y actualizarlas a mano.","Guardar las credenciales en un archivo en Amazon S3 cifrado con SSE-S3."],a:[1],e:"Secrets Manager cifra con KMS y tiene rotación automática nativa para RDS. Parameter Store no rota secretos de forma nativa, y las demás opciones exigen rotación manual."},
+{d:1,q:"Una tienda en línea detrás de un Application Load Balancer sufre ataques de inyección SQL y ráfagas de solicitudes desde unas pocas direcciones IP. ¿Qué solución mitiga ambos problemas con el MENOR esfuerzo?",o:["Asociar AWS WAF al ALB con reglas administradas contra inyección SQL y una regla basada en tasa (rate-based).","Bloquear manualmente las IP en la network ACL de la subred.","Agregar reglas de denegación en los grupos de seguridad de las instancias.","Ejecutar Amazon Inspector en las instancias."],a:[0],e:"AWS WAF inspecciona tráfico de capa 7: los grupos de reglas administradas detectan SQLi y las reglas basadas en tasa limitan las IP que superan un umbral. Los grupos de seguridad no admiten reglas de denegación e Inspector busca vulnerabilidades, no filtra tráfico."},
+{d:1,q:"Una entidad financiera publica una API crítica a través de Amazon CloudFront y Amazon Route 53. Necesita protección contra DDoS en capas 3, 4 y 7, acceso 24/7 al equipo de respuesta de AWS y protección de costos ante el escalado provocado por un ataque. ¿Qué servicio debe usar?",o:["AWS Shield Standard","AWS Shield Advanced","AWS WAF por sí solo","Amazon GuardDuty"],a:[1],e:"Shield Advanced añade detección y mitigación avanzadas, acceso al Shield Response Team y protección de costos. Shield Standard es gratuito y automático, pero no incluye esas capacidades."},
+{d:1,q:"El área legal debe descubrir qué buckets de Amazon S3 de toda la organización contienen datos personales, como números de tarjeta o documentos de identidad, y recibir hallazgos automáticos. ¿Qué servicio cumple el requisito?",o:["Amazon Macie","Amazon GuardDuty","Amazon Inspector","AWS Config"],a:[0],e:"Macie usa aprendizaje automático y coincidencia de patrones para descubrir y clasificar datos confidenciales en S3, y puede administrarse para toda la organización."},
+{d:1,q:"El equipo de seguridad quiere detectar de forma continua amenazas como instancias EC2 que se comunican con IP de minería de criptomonedas o llamadas a la API inusuales, analizando CloudTrail, registros de flujo de VPC y registros DNS, sin instalar agentes. ¿Qué servicio debe habilitar?",o:["Amazon GuardDuty","Amazon Macie","Amazon Detective","AWS Trusted Advisor"],a:[0],e:"GuardDuty es el servicio de detección de amenazas que analiza CloudTrail, VPC Flow Logs y DNS sin agentes. Detective sirve para investigar hallazgos, no para detectarlos."},
+{d:1,q:"Unas instancias EC2 en una subred privada deben descargar parches de internet, pero no pueden ser accesibles desde internet. ¿Qué configuración cumple el requisito?",o:["Crear un gateway NAT en una subred pública y añadir en la tabla de rutas de la subred privada una ruta 0.0.0.0/0 hacia el gateway NAT.","Asignar direcciones IP elásticas a las instancias y añadir una ruta al internet gateway.","Crear un gateway NAT en la misma subred privada.","Crear un punto de enlace de VPC de tipo gateway hacia internet."],a:[0],e:"El gateway NAT debe estar en una subred pública (con ruta al internet gateway) y permite solo conexiones salientes iniciadas desde la subred privada. Los endpoints de tipo gateway solo existen para S3 y DynamoDB."},
+{d:1,q:"Una aplicación en subredes privadas sin acceso a internet debe llamar a las API de AWS Secrets Manager y Amazon SQS. La política prohíbe enviar tráfico por internet o por un NAT. ¿Qué solución cumple los requisitos?",o:["Crear puntos de enlace de VPC de interfaz (AWS PrivateLink) para Secrets Manager y SQS con DNS privado habilitado.","Crear puntos de enlace de VPC de tipo gateway para Secrets Manager y SQS.","Agregar un gateway NAT y restringir el tráfico con grupos de seguridad.","Crear una interconexión de VPC con la VPC del servicio de AWS."],a:[0],e:"Los endpoints de interfaz llevan el tráfico a los servicios de AWS por la red privada. Los endpoints de tipo gateway solo existen para S3 y DynamoDB."},
+{d:1,q:"Un analista detecta tráfico malicioso desde una IP concreta hacia los servidores web de una subred pública. Hay que bloquear esa IP de inmediato para toda la subred. ¿Qué debe hacer?",o:["Agregar una regla de denegación al grupo de seguridad de los servidores.","Agregar una regla DENY de entrada en la network ACL de la subred, con un número de regla menor que el de las reglas ALLOW.","Eliminar la ruta al internet gateway.","Habilitar los registros de flujo de VPC."],a:[1],e:"Las network ACL admiten reglas de denegación explícitas y se evalúan en orden numérico. Los grupos de seguridad solo admiten reglas de permiso."},
+{d:1,q:"Una empresa debe cifrar en reposo datos de Amazon EBS y Amazon S3 con claves cuyo uso quede auditado en CloudTrail, que roten automáticamente cada año y cuyo acceso se controle con una política de claves propia. ¿Qué solución cumple los requisitos con el MENOR esfuerzo operativo?",o:["Usar cifrado SSE-S3.","Usar claves administradas por el cliente en AWS KMS con la rotación automática habilitada.","Usar las claves administradas por AWS (aws/s3 y aws/ebs).","Usar claves propias en AWS CloudHSM con rotación mediante un script."],a:[1],e:"Las claves administradas por el cliente en KMS permiten definir la política de claves, auditan cada uso en CloudTrail y tienen rotación automática. Las claves administradas por AWS no permiten editar la política, y CloudHSM implica más operación."},
+{d:1,q:"Un bucket de Amazon S3 con datos regulados debe rechazar toda solicitud que no use HTTPS. ¿Qué debe hacer el arquitecto?",o:["Habilitar el cifrado predeterminado SSE-KMS.","Agregar una política de bucket que deniegue s3:* cuando la condición aws:SecureTransport sea false.","Habilitar S3 Block Public Access.","Configurar una regla CORS en el bucket."],a:[1],e:"La condición aws:SecureTransport identifica las solicitudes sin TLS; una denegación explícita en la política del bucket obliga al cifrado en tránsito. SSE-KMS cifra en reposo, no en tránsito."},
+{d:1,q:"Una aplicación detrás de un Application Load Balancer necesita HTTPS con un certificado TLS público para el dominio de la empresa, y el equipo no quiere gestionar renovaciones. ¿Qué solución cumple los requisitos?",o:["Solicitar un certificado público en AWS Certificate Manager (ACM), validarlo por DNS y asociarlo al listener HTTPS del ALB.","Comprar un certificado a una CA externa e instalarlo en cada instancia EC2.","Importar un certificado autofirmado en IAM.","Generar el certificado con AWS KMS."],a:[0],e:"ACM emite certificados públicos gratuitos para servicios integrados como ALB y CloudFront, y con validación DNS los renueva automáticamente."},
+{d:1,q:"Un regulador exige que los registros de transacciones guardados en Amazon S3 no puedan modificarse ni eliminarse por nadie, ni siquiera por el usuario raíz, durante 7 años. ¿Qué configuración cumple el requisito?",o:["Habilitar el control de versiones y MFA Delete.","Habilitar S3 Object Lock en modo de cumplimiento (compliance) con un período de retención de 7 años.","Habilitar S3 Object Lock en modo de gobernanza (governance) con un período de retención de 7 años.","Crear una regla de ciclo de vida que mueva los objetos a S3 Glacier Deep Archive."],a:[1],e:"En modo de cumplimiento ningún usuario, ni siquiera el raíz, puede borrar ni sobrescribir el objeto ni acortar la retención. En modo de gobernanza, usuarios con permisos especiales pueden saltarse el bloqueo."},
+{d:1,q:"Una empresa usa EC2, EBS, RDS y EFS en varias cuentas. Necesita centralizar las copias de seguridad, copiarlas a otra Región para recuperación ante desastres y garantizar que nadie pueda borrarlas antes de que venza su retención. ¿Qué acciones cumplen los requisitos?",o:["Usar AWS Backup con planes de copia de seguridad que incluyan copia entre Regiones.","Habilitar AWS Backup Vault Lock en el almacén de copias.","Programar scripts con cron en cada instancia para crear instantáneas.","Habilitar S3 Transfer Acceleration.","Implementar un volume gateway de AWS Storage Gateway."],a:[0,1],e:"AWS Backup centraliza los respaldos de varios servicios y cuentas e incluye copia entre Regiones; Vault Lock aplica un modelo WORM que impide borrar los puntos de recuperación antes de tiempo."},
+{d:1,q:"Una app móvil necesita registro e inicio de sesión de usuarios con correo electrónico y con Google o Apple, y después debe llamar a una API de Amazon API Gateway usando tokens. ¿Qué solución cumple los requisitos?",o:["Un grupo de usuarios de Amazon Cognito con proveedores de identidad federados y un autorizador de Cognito en API Gateway.","Un usuario de IAM por cliente.","AWS IAM Identity Center para los clientes de la app.","AWS Directory Service for Microsoft Active Directory."],a:[0],e:"Los grupos de usuarios de Cognito gestionan registro, inicio de sesión y federación social para clientes, y API Gateway valida sus tokens JWT. IAM Identity Center está pensado para la plantilla de la empresa."},
+// ===== Dominio 2 =====
+{d:2,q:"Una tienda recibe picos impredecibles de pedidos que saturan el nivel de procesamiento, y se pierden pedidos. El frontend no debe depender de la velocidad del backend. ¿Qué solución es la MÁS adecuada?",o:["Poner una cola de Amazon SQS entre el nivel web y el de procesamiento, con los procesadores en un grupo de Auto Scaling que escale según el número de mensajes pendientes por instancia.","Aumentar el tamaño de las instancias del backend.","Usar llamadas HTTP síncronas con reintentos desde el frontend.","Guardar los pedidos en Amazon ElastiCache."],a:[0],e:"SQS desacopla los niveles y guarda los pedidos de forma duradera durante los picos; escalar según el backlog por instancia ajusta la capacidad a la cola."},
+{d:2,q:"Cuando se crea un pedido, tres sistemas independientes (facturación, inventario y analítica) deben procesar el evento cada uno a su ritmo, sin perder mensajes si uno no está disponible. ¿Qué arquitectura cumple los requisitos?",o:["Un tema de Amazon SNS con tres colas de Amazon SQS suscritas (patrón fan-out).","Una sola cola de SQS de la que leen los tres sistemas.","Amazon Data Firehose con destino Amazon S3.","Tres invocaciones síncronas de Lambda desde la aplicación."],a:[0],e:"SNS entrega una copia del mensaje a cada cola suscrita, y cada cola conserva los mensajes hasta que su consumidor los procesa. Con una sola cola, cada mensaje lo recibe un solo consumidor."},
+{d:2,q:"Un sistema de pagos debe procesar los mensajes una sola vez y en el orden en que se enviaron para cada cliente. ¿Qué solución cumple los requisitos?",o:["Una cola estándar de SQS con sondeo largo.","Una cola FIFO de SQS con el ID de cliente como MessageGroupId y deduplicación habilitada.","Un tema estándar de Amazon SNS.","Una cola estándar de SQS con un tiempo de visibilidad de 12 horas."],a:[1],e:"Las colas FIFO garantizan orden dentro de cada grupo de mensajes y procesamiento exactamente una vez mediante deduplicación. Las colas estándar ofrecen entrega al menos una vez y orden de mejor esfuerzo."},
+{d:2,q:"Una aplicación web en un grupo de Auto Scaling guarda las sesiones de usuario en la memoria de cada instancia. Cuando el grupo reduce instancias, los usuarios pierden la sesión. ¿Qué cambio hace la aplicación stateless?",o:["Habilitar sesiones persistentes (sticky sessions) en el ALB.","Guardar el estado de sesión en un almacén externo como Amazon ElastiCache o Amazon DynamoDB.","Usar instancias más grandes.","Guardar las sesiones en un volumen EBS compartido."],a:[1],e:"Con la sesión fuera de las instancias, cualquier instancia atiende cualquier solicitud y el escalado no afecta al usuario. Las sticky sessions siguen perdiendo la sesión cuando se termina la instancia."},
+{d:2,q:"Una base de datos de producción en Amazon RDS for MySQL necesita alta disponibilidad con conmutación automática si falla la zona de disponibilidad, sin cambiar la cadena de conexión. ¿Qué debe hacer el arquitecto?",o:["Crear una réplica de lectura en otra AZ y promoverla manualmente cuando haya un fallo.","Habilitar una implementación Multi-AZ de RDS.","Programar instantáneas cada hora.","Crear una segunda instancia RDS en otra Región y sincronizarla con AWS DMS."],a:[1],e:"Multi-AZ mantiene una réplica síncrona en otra AZ y conmuta de forma automática actualizando el registro DNS del endpoint, así que la cadena de conexión no cambia."},
+{d:2,q:"Una empresa necesita recuperación ante desastres en otra Región con un RPO de minutos y un RTO de algunas horas (menos de 4). Busca la opción de MENOR costo que cumpla ambos objetivos. ¿Qué estrategia debe elegir?",o:["Copia de seguridad y restauración.","Luz piloto (pilot light): replicar los datos de forma continua y mantener solo el núcleo mínimo, aprovisionando el resto con infraestructura como código al conmutar.","Espera semiactiva (warm standby).","Activo-activo multirregión."],a:[1],e:"La luz piloto replica los datos continuamente (RPO de minutos) y aprovisiona el cómputo al conmutar (RTO de decenas de minutos a horas) a bajo costo. Copia y restauración suele dar RPO de horas; warm standby y activo-activo cuestan más."},
+{d:2,q:"El sitio principal de una empresa está en us-east-1 detrás de un ALB, y tiene un sitio estático de contingencia en Amazon S3 en otra Región. El tráfico debe pasar al sitio secundario de forma automática si el principal falla. ¿Qué configuraciones de Amazon Route 53 se necesitan?",o:["Registros con política de enrutamiento de conmutación por error (failover), uno primario y uno secundario.","Una comprobación de estado (health check) asociada al registro primario.","Enrutamiento ponderado 50/50 entre ambos sitios.","Enrutamiento por geolocalización.","Un TTL de una semana en los registros."],a:[0,1],e:"El enrutamiento de conmutación por error responde con el registro secundario cuando la comprobación de estado del primario lo marca como no saludable. El ponderado y el de geolocalización no conmutan por salud del primario."},
+{d:2,q:"Unas funciones Lambda con alta concurrencia agotan las conexiones de una base de datos Amazon Aurora MySQL y generan errores. ¿Qué solución lo resuelve con el MENOR cambio?",o:["Poner Amazon RDS Proxy entre Lambda y Aurora.","Aumentar la memoria de las funciones Lambda.","Migrar la base de datos a DynamoDB.","Agregar réplicas de lectura de Aurora."],a:[0],e:"RDS Proxy agrupa y reutiliza las conexiones a la base de datos, que es justo lo que necesitan las cargas muy concurrentes y de corta duración como Lambda."},
+{d:2,q:"Un proceso de aprobación de préstamos tiene varios pasos en Lambda, reintentos con espera exponencial, ramas condicionales y una aprobación humana que puede tardar días. ¿Qué servicio debe orquestarlo?",o:["AWS Step Functions (flujo de trabajo Standard).","Funciones Lambda que se invocan entre sí en cadena.","Una cola de SQS con un solo consumidor.","Amazon EventBridge Scheduler."],a:[0],e:"Los flujos Standard de Step Functions duran hasta un año e incluyen reintentos, ramas y patrones de espera con token de tarea para la aprobación humana."},
+{d:2,q:"Una aplicación heredada se ejecuta en una sola instancia EC2 y no se puede modificar ni ejecutar en varias instancias a la vez. Debe recuperarse automáticamente si falla la instancia o su zona de disponibilidad. ¿Qué solución cumple el requisito?",o:["Un grupo de Auto Scaling con capacidad mínima, máxima y deseada de 1 que abarque subredes de varias AZ, usando una AMI actualizada.","Instantáneas diarias de EBS.","Un tipo de instancia más grande.","Un grupo de ubicación de clúster."],a:[0],e:"Un grupo de Auto Scaling de 1 instancia en varias AZ reemplaza la instancia si falla, incluso en otra AZ, sin tocar la aplicación. Las instantáneas no dan recuperación automática."},
+{d:2,q:"Una plataforma global necesita una base de datos relacional con lecturas locales de baja latencia en tres Regiones y recuperación ante desastres con un RPO de alrededor de 1 segundo y un RTO de menos de 1 minuto si cae la Región principal. ¿Qué solución cumple los requisitos?",o:["Amazon Aurora Global Database.","Amazon RDS Multi-AZ.","Réplicas de lectura entre Regiones de RDS for MySQL.","Tablas globales de Amazon DynamoDB."],a:[0],e:"Aurora Global Database replica por almacenamiento con un retraso típico menor a 1 segundo y permite promover una Región secundaria en menos de un minuto. Multi-AZ no cruza Regiones y DynamoDB no es relacional."},
+{d:2,q:"Varios microservicios en contenedores (/usuarios, /pedidos y /pagos) deben quedar detrás de un único punto de entrada HTTP. ¿Qué solución cumple el requisito?",o:["Un Application Load Balancer con reglas de enrutamiento por ruta hacia grupos de destino distintos.","Un Network Load Balancer con un listener por servicio.","Un Gateway Load Balancer.","Registros ponderados en Route 53."],a:[0],e:"El ALB trabaja en capa 7 y enruta por ruta o por host hacia grupos de destino distintos. El NLB trabaja en capa 4 y no entiende rutas HTTP."},
+{d:2,q:"Una empresa quiere ejecutar contenedores Docker sin gestionar servidores, parches ni la capacidad del clúster. ¿Qué opción cumple el requisito?",o:["Amazon ECS en AWS Fargate.","Amazon ECS en instancias EC2.","Amazon EKS con nodos autogestionados.","Docker instalado en instancias EC2."],a:[0],e:"Fargate es cómputo serverless para contenedores: AWS gestiona la infraestructura subyacente, los parches y la capacidad."},
+{d:2,q:"Una base de datos RDS for PostgreSQL está saturada por consultas de informes de solo lectura que repiten las mismas consultas una y otra vez. Hay que reducir la carga de la instancia principal. ¿Qué acciones cumplen el requisito?",o:["Crear réplicas de lectura de RDS y dirigir los informes hacia ellas.","Usar Amazon ElastiCache para guardar en caché los resultados más consultados.","Habilitar Multi-AZ en la instancia.","Aumentar el período de retención de las copias de seguridad.","Cambiar el almacenamiento a magnético."],a:[0,1],e:"Las réplicas de lectura absorben las consultas de solo lectura y la caché evita repetir consultas idénticas. En una instancia Multi-AZ, la réplica en espera no atiende lecturas."},
+{d:2,q:"Los datos críticos de un bucket de S3 en eu-west-1 deben copiarse automáticamente a un bucket en eu-central-1 para mayor resiliencia. ¿Qué pasos se necesitan?",o:["Habilitar el control de versiones en los buckets de origen y de destino.","Configurar una regla de replicación entre Regiones (CRR).","Habilitar S3 Transfer Acceleration.","Crear una regla de ciclo de vida hacia S3 Glacier.","Habilitar Requester Pays."],a:[0,1],e:"La replicación de S3 exige el control de versiones en ambos buckets y una regla de replicación con un rol de IAM. Transfer Acceleration solo acelera cargas desde clientes."},
+{d:2,q:"Los usuarios notan latencia intermitente en una aplicación de microservicios con API Gateway, Lambda y DynamoDB. Hay que identificar qué componente causa la latencia, con trazas de extremo a extremo. ¿Qué servicio debe usar?",o:["AWS X-Ray","AWS CloudTrail","VPC Flow Logs","AWS Config"],a:[0],e:"X-Ray traza cada solicitud a través de los servicios y muestra en un mapa los tiempos de cada segmento. CloudTrail registra llamadas a la API de AWS, no la latencia de la aplicación."},
+{d:2,q:"Unos socios externos envían archivos diarios por SFTP a un servidor local que la empresa quiere retirar. Los archivos deben llegar a Amazon S3 sin que los socios cambien sus clientes SFTP y sin administrar servidores. ¿Qué solución cumple los requisitos?",o:["AWS Transfer Family con un servidor SFTP que guarde en S3.","Una instancia EC2 con OpenSSH.","AWS DataSync.","Un file gateway de AWS Storage Gateway."],a:[0],e:"Transfer Family ofrece endpoints SFTP, FTPS y FTP administrados con S3 o EFS como almacenamiento, así que los socios no cambian nada."},
+// ===== Dominio 3 =====
+{d:3,q:"Varias instancias Linux repartidas en tres zonas de disponibilidad necesitan un sistema de archivos compartido compatible con POSIX que crezca automáticamente. ¿Qué servicio cumple los requisitos?",o:["Amazon EFS","Amazon EBS con Multi-Attach","Amazon S3","Almacén de instancia (instance store)"],a:[0],e:"EFS es un sistema de archivos NFS elástico, regional y accesible desde varias AZ. EBS Multi-Attach está limitado a una AZ y a ciertos tipos de volumen."},
+{d:3,q:"Una aplicación Windows necesita un recurso compartido SMB integrado con Active Directory y de alto rendimiento. ¿Qué servicio debe elegir?",o:["Amazon FSx for Windows File Server","Amazon EFS","Amazon FSx for Lustre","Amazon S3 con Mountpoint"],a:[0],e:"FSx for Windows File Server ofrece SMB nativo, integración con AD y ACL de Windows. EFS usa NFS y está pensado para Linux."},
+{d:3,q:"Unas simulaciones de alto rendimiento (HPC) necesitan un sistema de archivos con latencia de submilisegundos que lea conjuntos de datos guardados en S3 y escriba los resultados de vuelta. ¿Qué servicio cumple los requisitos?",o:["Amazon FSx for Lustre vinculado a un bucket de S3.","Amazon EFS Standard.","Amazon FSx for Windows File Server.","Amazon S3 Glacier."],a:[0],e:"FSx for Lustre está diseñado para HPC, se integra con S3 para importar y exportar datos y ofrece latencia de submilisegundos con alto rendimiento."},
+{d:3,q:"Una base de datos Oracle autogestionada en EC2 necesita más de 100.000 IOPS sostenidas con latencia de submilisegundos en un solo volumen. ¿Qué tipo de volumen EBS debe usar?",o:["io2 Block Express","gp3","st1","sc1"],a:[0],e:"io2 Block Express llega a 256.000 IOPS por volumen con latencia de submilisegundos. gp3 tiene un máximo menor y st1/sc1 son HDD pensados para rendimiento secuencial."},
+{d:3,q:"Usuarios de varios continentes suben archivos de 5 a 20 GB a un bucket de S3 en us-east-1, y las cargas son lentas y fallan con frecuencia. ¿Qué acciones mejoran el rendimiento?",o:["Usar carga multiparte (multipart upload).","Habilitar S3 Transfer Acceleration.","Poner CloudFront con solo el método GET permitido.","Mover los objetos a S3 Glacier.","Aumentar el tamaño de las instancias EC2 de la aplicación."],a:[0,1],e:"La carga multiparte sube partes en paralelo y reintenta solo las que fallan; Transfer Acceleration enruta las cargas por las ubicaciones de borde de AWS. Un CloudFront con solo GET no admite cargas."},
+{d:3,q:"Un juego multijugador usa UDP y tiene usuarios en todo el mundo. Necesita IP estáticas anycast, mejor rendimiento por la red de AWS y conmutación entre Regiones en segundos. ¿Qué servicio cumple los requisitos?",o:["AWS Global Accelerator","Amazon CloudFront","Enrutamiento por latencia de Route 53","Un ALB en cada Región"],a:[0],e:"Global Accelerator da dos IP estáticas anycast, admite TCP y UDP y conmuta entre endpoints regionales en segundos, sin depender de la caché DNS."},
+{d:3,q:"Un sitio guarda imágenes y videos estáticos en S3 y tiene usuarios en todo el mundo. Hay que reducir la latencia y evitar que el bucket sea público. ¿Qué solución cumple los requisitos?",o:["Amazon CloudFront con S3 como origen y Origin Access Control (OAC), con el bucket privado.","Hacer público el bucket y habilitar Transfer Acceleration.","Replicar el bucket en todas las Regiones y usar Route 53.","Poner AWS Global Accelerator delante de S3."],a:[0],e:"CloudFront guarda el contenido en caché en el borde, y OAC permite que solo CloudFront lea el bucket privado."},
+{d:3,q:"Hay que ingerir datos de clickstream en tiempo real (miles de eventos por segundo). Varias aplicaciones deben leer el mismo flujo y poder reprocesar los datos de las últimas 24 horas. ¿Qué servicio cumple los requisitos?",o:["Amazon Kinesis Data Streams","Amazon SQS estándar","Amazon Data Firehose","Amazon SNS"],a:[0],e:"Kinesis Data Streams conserva los registros durante el período de retención, admite varios consumidores sobre el mismo flujo y permite releer. En SQS el mensaje se borra al procesarlo."},
+{d:3,q:"Los registros de las aplicaciones deben llegar a Amazon S3 casi en tiempo real, convertidos a Apache Parquet, sin escribir ni administrar código consumidor. ¿Qué solución cumple los requisitos?",o:["Amazon Data Firehose con conversión de formato de registros a Parquet.","Kinesis Data Streams con un consumidor en EC2.","Una función Lambda programada cada hora.","AWS DataSync."],a:[0],e:"Amazon Data Firehose (antes Kinesis Data Firehose) es totalmente administrado, agrupa y entrega a S3 y convierte JSON a Parquet u ORC usando un esquema de Glue."},
+{d:3,q:"Los analistas necesitan consultar con SQL estándar los datos de un data lake en S3, sin administrar servidores y con permisos de tabla y columna gestionados de forma centralizada. ¿Qué servicios cumplen los requisitos?",o:["Amazon Athena","AWS Lake Formation","Un clúster permanente de Amazon EMR","Amazon RDS for MySQL","Amazon Neptune"],a:[0,1],e:"Athena consulta S3 con SQL de forma serverless, y Lake Formation centraliza los permisos detallados (tabla, columna, fila) sobre el catálogo del data lake."},
+{d:3,q:"Cada día llegan archivos CSV a S3. Hay que catalogarlos y transformarlos a Parquet particionado para abaratar las consultas, usando un servicio ETL serverless. ¿Qué servicio debe usar?",o:["AWS Glue (rastreadores y trabajos ETL)","Instancias EC2 con scripts","El comando COPY de Amazon Redshift","AWS Storage Gateway"],a:[0],e:"Los rastreadores de Glue llenan el Data Catalog y los trabajos ETL serverless de Glue transforman CSV a Parquet particionado."},
+{d:3,q:"Una tabla de DynamoDB recibe lecturas muy intensas sobre los mismos elementos y la aplicación necesita latencia de microsegundos sin grandes cambios de código. ¿Qué solución cumple el requisito?",o:["DynamoDB Accelerator (DAX)","Réplicas de lectura de DynamoDB","Aumentar las unidades de capacidad de escritura","Tablas globales de DynamoDB"],a:[0],e:"DAX es una caché en memoria compatible con la API de DynamoDB que baja la latencia de lectura de milisegundos a microsegundos. DynamoDB no tiene réplicas de lectura como RDS."},
+{d:3,q:"Una aplicación nueva tendrá tráfico impredecible con picos repentinos. Necesita almacenamiento clave-valor con latencia de milisegundos de un dígito a cualquier escala y sin planificar capacidad. ¿Qué solución cumple los requisitos?",o:["Amazon DynamoDB en modo de capacidad bajo demanda.","Amazon RDS for MySQL en una instancia db.r6g.large.","DynamoDB con capacidad aprovisionada fija.","Amazon Redshift."],a:[0],e:"El modo bajo demanda de DynamoDB se adapta al tráfico sin planificar capacidad y mantiene latencia de un dígito de milisegundo."},
+{d:3,q:"Una aplicación HPC estrechamente acoplada (MPI) necesita la menor latencia de red y el mayor rendimiento posible entre instancias. ¿Qué debe usar?",o:["Un grupo de ubicación de clúster en una sola AZ.","Un grupo de ubicación de distribución (spread).","Un grupo de ubicación de partición.","Instancias repartidas en varias Regiones."],a:[0],e:"El grupo de ubicación de clúster coloca las instancias cerca dentro de una AZ para lograr baja latencia y alto rendimiento de red. El de distribución busca lo contrario: aislar fallos."},
+{d:3,q:"Hay que migrar 50 TB de un NAS NFS local a Amazon EFS por el enlace de 1 Gbps existente, de forma programada e incremental, con verificación de integridad y cifrado en tránsito. ¿Qué servicio cumple los requisitos?",o:["AWS DataSync","AWS Snowball Edge","scp desde un servidor local","S3 Transfer Acceleration"],a:[0],e:"DataSync transfiere por red a EFS, S3 o FSx, programa tareas incrementales, verifica la integridad y cifra en tránsito. Snowball es para transferencias sin conexión."},
+{d:3,q:"Una función Lambda que procesa imágenes es lenta porque usa mucha CPU. Hoy tiene 512 MB configurados y solo usa 200 MB. ¿Qué cambio mejora su rendimiento?",o:["Aumentar la memoria configurada, porque la CPU asignada crece en proporción a la memoria.","Aumentar el tiempo de espera (timeout).","Configurar concurrencia reservada.","Mover el código a una capa de Lambda."],a:[0],e:"En Lambda la CPU se asigna en proporción a la memoria configurada; con más memoria la función recibe más CPU y suele terminar antes."},
+// ===== Dominio 4 =====
+{d:4,q:"Unos datos de registro en S3 tienen patrones de acceso desconocidos y cambiantes. Se quiere optimizar el costo de forma automática sin afectar el rendimiento y sin cargos por recuperación. ¿Qué clase de almacenamiento debe usar?",o:["S3 Intelligent-Tiering","S3 Standard-IA","S3 One Zone-IA","S3 Glacier Flexible Retrieval"],a:[0],e:"Intelligent-Tiering mueve los objetos entre niveles de acceso según su uso, sin cargos de recuperación. Standard-IA cobra por recuperar y requiere acceso poco frecuente predecible."},
+{d:4,q:"Unos datos de auditoría deben conservarse 10 años. Se consultan quizá una vez al año y la recuperación puede tardar hasta 48 horas. ¿Qué opción tiene el MENOR costo?",o:["S3 Glacier Deep Archive","S3 Glacier Instant Retrieval","S3 Standard-IA","Volúmenes EBS sc1"],a:[0],e:"Glacier Deep Archive es la clase más barata de S3, con recuperación en 12 horas (estándar) o hasta 48 horas (en lote)."},
+{d:4,q:"Una carga en EC2 funciona 24/7 de forma estable y lo hará durante 3 años, pero el equipo planea cambiar de familia de instancias y migrar parte a Fargate y Lambda. ¿Qué opción ofrece el mayor ahorro sin perder esa flexibilidad?",o:["Compute Savings Plans a 3 años.","EC2 Instance Savings Plans a 3 años.","Instancias reservadas estándar.","Instancias de spot."],a:[0],e:"Los Compute Savings Plans se aplican sin importar familia, tamaño, Región o sistema operativo, y cubren también Fargate y Lambda. Los EC2 Instance Savings Plans quedan atados a una familia en una Región."},
+{d:4,q:"Unos trabajos nocturnos de procesamiento de video toleran interrupciones (se reanudan desde puntos de control) y tienen horario flexible. ¿Qué opción de compra tiene el MENOR costo?",o:["Instancias de spot, por ejemplo con AWS Batch y varios tipos de instancia.","Instancias bajo demanda.","Hosts dedicados.","Instancias reservadas a 1 año."],a:[0],e:"Las instancias de spot ofrecen hasta un 90 % de descuento para cargas tolerantes a interrupciones, y diversificar tipos de instancia mejora la disponibilidad."},
+{d:4,q:"Una flota usa volúmenes EBS gp2 de 1 TB que solo necesitan 3.000 IOPS y 125 MB/s. ¿Cómo se reduce el costo sin perder rendimiento?",o:["Migrar a gp3, que incluye 3.000 IOPS y 125 MB/s de base a un precio por GB menor.","Migrar a io2.","Migrar a st1.","Aumentar el tamaño de los volúmenes gp2."],a:[0],e:"gp3 cuesta hasta un 20 % menos por GB que gp2 e incluye 3.000 IOPS y 125 MB/s sin importar el tamaño, y la migración se hace en caliente con Elastic Volumes."},
+{d:4,q:"Las bases de datos de desarrollo y pruebas solo se usan en horario de oficina, con carga muy variable, y el resto del tiempo están inactivas. ¿Qué solución minimiza el costo con la menor administración?",o:["Amazon Aurora Serverless v2, que ajusta la capacidad a la demanda e incluso puede pausarse cuando está inactiva.","RDS Multi-AZ con instancias aprovisionadas.","Instancias reservadas a 3 años.","Bases de datos autogestionadas en EC2."],a:[0],e:"Aurora Serverless v2 escala en ACU según la carga y puede pausarse automáticamente con 0 ACU, así que solo se paga por lo que se usa. Las reservas no tienen sentido para cargas intermitentes."},
+{d:4,q:"Unas instancias en subredes privadas transfieren varios TB al mes a Amazon S3 en la misma Región a través de un gateway NAT, y la factura muestra cargos altos de procesamiento del NAT. ¿Qué cambio reduce el costo?",o:["Crear un punto de enlace de VPC de tipo gateway para S3 y actualizar las tablas de rutas.","Usar una instancia NAT más grande.","Crear un punto de enlace de VPC de interfaz para S3.","Habilitar S3 Transfer Acceleration."],a:[0],e:"El endpoint de tipo gateway para S3 no tiene costo y saca ese tráfico del gateway NAT. Un endpoint de interfaz cobra por hora y por GB."},
+{d:4,q:"El área de finanzas quiere ver los costos por proyecto en todas las cuentas de la organización y recibir una alerta cuando el gasto previsto del mes supere el presupuesto. ¿Qué acciones cumplen los requisitos?",o:["Etiquetar los recursos, activar las etiquetas de asignación de costos en la cuenta de administración y analizarlas en AWS Cost Explorer.","Crear presupuestos en AWS Budgets con alertas basadas en el pronóstico.","Usar CloudTrail Lake.","Usar solo AWS Trusted Advisor.","Crear reglas de AWS Config."],a:[0,1],e:"Las etiquetas de asignación de costos permiten agrupar el gasto por proyecto en Cost Explorer, y AWS Budgets envía alertas por gasto real o previsto."},
+{d:4,q:"Una empresa publica grandes conjuntos de datos en S3 para socios externos que los descargan con frecuencia, y quiere que sean los socios quienes paguen las solicitudes y la transferencia. ¿Qué debe configurar?",o:["Habilitar Requester Pays (pago por el solicitante) en el bucket.","Distribuir los datos con CloudFront.","Generar URL prefirmadas.","Mover los datos a S3 Glacier."],a:[0],e:"Con Requester Pays, el solicitante autenticado paga las solicitudes y la transferencia de datos; el dueño solo paga el almacenamiento. Con URL prefirmadas sigue pagando el dueño."},
+{d:4,q:"El equipo sospecha que muchas instancias EC2 y funciones Lambda están sobredimensionadas y quiere recomendaciones basadas en métricas de uso real. ¿Qué servicio debe usar?",o:["AWS Compute Optimizer","AWS Budgets","AWS Cost and Usage Report por sí solo","AWS Pricing Calculator"],a:[0],e:"Compute Optimizer analiza las métricas de CloudWatch y recomienda tamaños y tipos para EC2, Auto Scaling, EBS, Lambda y ECS en Fargate."},
+{d:4,q:"Un sitio sirve mucho contenido estático directamente desde instancias EC2 a usuarios de todo el mundo, y tanto el costo de transferencia de datos de salida como la carga de las instancias son altos. ¿Qué cambio reduce el costo?",o:["Poner Amazon CloudFront delante, con caché para el contenido estático.","Usar instancias más grandes.","Usar AWS Global Accelerator.","Asignar más direcciones IP elásticas."],a:[0],e:"La transferencia del origen en AWS a CloudFront no tiene costo, la salida desde CloudFront es más barata y la caché reduce la carga de las instancias. Global Accelerator mejora la ruta, pero no guarda en caché."},
+{d:4,q:"Una tabla de DynamoDB tiene tráfico estable y predecible durante todo el día, con variaciones leves, y hoy usa el modo bajo demanda. ¿Cómo se reduce el costo?",o:["Cambiar a capacidad aprovisionada con auto scaling y valorar la capacidad reservada.","Agregar DAX.","Convertirla en tabla global.","Cambiar la clase de tabla a Standard-IA sin otros cambios."],a:[0],e:"Para tráfico predecible, la capacidad aprovisionada con auto scaling (y la capacidad reservada) sale más barata que bajo demanda. La clase Standard-IA abarata el almacenamiento, pero encarece las lecturas y escrituras."},
+{d:4,q:"Una app web en EC2 tiene una carga base constante de 10 instancias y picos diarios impredecibles de hasta 30. Las instancias de los picos son stateless y toleran interrupciones. ¿Qué acciones optimizan el costo?",o:["Cubrir la capacidad base con Savings Plans o instancias reservadas.","Usar un grupo de Auto Scaling con una política de instancias mixtas que use spot para los picos.","Usar hosts dedicados.","Reservar 30 instancias.","Desactivar Auto Scaling y usar instancias más grandes."],a:[0,1],e:"Lo predecible se compromete (Savings Plans o RI) y lo variable y tolerante a interrupciones se escala con spot. Reservar 30 instancias paga capacidad ociosa la mayor parte del día."}
+];
+Q.forEach((q,i)=>{q.id='q'+(i+1);let s=7919*(i+3);const r=()=>(s=(s*48271)%2147483647)/2147483647;const p=q.o.map((_,k)=>k);for(let k=p.length-1;k>0;k--){const j=Math.floor(r()*(k+1));[p[k],p[j]]=[p[j],p[k]]}q.o=p.map(k=>q.o[k]);q.a=q.a.map(k=>p.indexOf(k)).sort()});
+const ORDER=(()=>{let s=2026;const r=()=>(s=(s*16807)%2147483647)/2147483647;const a=Q.map((_,i)=>i);for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a})();
+const L='ABCDE',NUM={2:'DOS',3:'TRES'},LS='saa-c03-sim-v1',DUR=130*60*1000;
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const blank=h=>({mode:null,startedAt:0,deadline:0,answers:{},checked:{},flags:[],finished:false,result:null,history:h||[]});
+let S=blank(),view='start',cur=0,me=null,db=null,user=null,others={},names={},canWrite=false,adopted=false,saveT=null,saving=Promise.resolve(),onlyWrong=false,connected=false;
+const sameSet=(a,b)=>!!a&&a.length===b.length&&a.every(x=>b.includes(x));
+const qOf=pos=>Q[ORDER[pos]];
+function grade(ans){const by={1:[0,0],2:[0,0],3:[0,0],4:[0,0]};let c=0;for(const q of Q){by[q.d][1]++;if(sameSet(ans[q.id]||[],q.a)){c++;by[q.d][0]++}}const scaled=Math.round(100+900*c/Q.length);return{correct:c,total:Q.length,by,scaled,pass:scaled>=720}}
+const nAns=st=>Object.values((st&&st.answers)||{}).filter(a=>a&&a.length).length;
+const fmtT=ms=>{ms=Math.max(0,ms);const s=Math.floor(ms/1000);return Math.floor(s/3600)+':'+String(Math.floor(s/60)%60).padStart(2,'0')+':'+String(s%60).padStart(2,'0')};
+const fmtD=t=>t?new Date(t).toLocaleString('es-CO',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):'';
+
+function loadLocal(){try{const v=JSON.parse(localStorage.getItem(LS)||'null');if(v&&v.answers)S=Object.assign(blank(),v)}catch(e){}}
+function saveLocal(){try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){}}
+function save(){saveLocal();if(me)others[me]=S;if(!(db&&me&&canWrite))return;clearTimeout(saveT);saveT=setTimeout(()=>{const body=JSON.parse(JSON.stringify(S));body.updatedAt=Date.now();saving=saving.then(()=>db.doc('attempts/'+me).set(body)).catch(e=>{if(e&&e.code==='invalid_argument'){canWrite=false;setSalaState('Solo lectura: tus respuestas se guardan solo en este navegador.')}else if(e&&e.code==='quota_exceeded'){setSalaState('La sala está llena; tus respuestas se guardan solo aquí.')}})},700)}
+function people(){const p=Object.assign({},others);p[me||'local']=S;return p}
+const nm=id=>id===(me||'local')?'Tú':(names[id]||'Compañero');
+
+function setSalaState(t){$('#salaState').textContent=t}
+function show(v){view=v;$('#vStart').classList.toggle('hide',v!=='start');$('#vSala').classList.toggle('hide',v!=='start');$('#vExam').classList.toggle('hide',v!=='exam');$('#vRes').classList.toggle('hide',v!=='res');render();window.scrollTo(0,0)}
+
+function renderStart(){
+ $('#stack').innerHTML=[1,2,3,4].map(d=>`<div style="flex:${DOM[d][1]};background:${DOM[d][2]}">${DOM[d][1]}%</div>`).join('');
+ const cnt={};Q.forEach(q=>cnt[q.d]=(cnt[q.d]||0)+1);
+ $('#doms').innerHTML=[1,2,3,4].map(d=>`<div class="dom"><span class="sw" style="background:${DOM[d][2]}"></span><div><b>Dominio ${d}: ${DOM[d][0]}</b><small>${DOM[d][3]}</small></div><b>${cnt[d]} preg.</b></div>`).join('');
+ const b=[];
+ if(S.mode&&!S.finished)b.push(`<button class="pri" id="sResume">Continuar ${S.mode==='exam'?'examen':'práctica'} (${nAns(S)}/65)</button>`);
+ if(S.finished)b.push(`<button class="pri" id="sResults">Ver mi último resultado</button>`);
+ b.push(`<button class="${S.mode&&!S.finished||S.finished?'':'pri'}" id="sExam">Examen cronometrado</button><button id="sPrac">Modo práctica</button>`);
+ $('#startBtns').innerHTML=b.join('');
+ $('#startBtns').insertAdjacentHTML('beforeend','<p class="small mute" style="flex-basis:100%;margin:0">Examen: 130 minutos y resultado al final. Práctica: sin límite, con la respuesta, la explicación y los votos de la sala después de cada pregunta.</p>');
+ renderSala('#sala');
+}
+function renderSala(sel){
+ const p=people(),ids=Object.keys(p).sort((a,b)=>(a===(me||'local')?-1:b===(me||'local')?1:0));
+ $(sel).innerHTML=ids.map(id=>{const st=p[id]||{};const r=st.result;const hist=(st.history||[]);const best=hist.length?Math.max(...hist.map(h=>h.scaled)):null;
+  const status=!st.mode?'Sin empezar':st.finished?`Terminado · ${esc(r?r.scaled:'')}`:`${st.mode==='exam'?'Examen':'Práctica'} en curso · ${nAns(st)}/65`;
+  const pill=st.finished&&r?`<span class="pill ${r.pass?'ok':'bad'}">${r.pass?'Aprobado':'No aprobado'}</span>`:'';
+  return `<div class="pp"><div><b>${esc(nm(id))}</b><div class="small mute">${status}${best!==null?' · mejor nota '+esc(best):''}${hist.length?' · '+hist.length+' intento'+(hist.length>1?'s':''):''}</div></div>${pill}</div>`}).join('')||'<p class="mute small">Aún no hay nadie.</p>';
+}
+
+function start(mode){S=blank(S.history);S.mode=mode;S.startedAt=Date.now();S.deadline=mode==='exam'?Date.now()+DUR:0;cur=0;save();show('exam')}
+function finish(){S.result=grade(S.answers);S.finished=true;S.history=(S.history||[]).concat([{scaled:S.result.scaled,pass:S.result.pass,at:Date.now(),mode:S.mode,correct:S.result.correct}]).slice(-20);save();onlyWrong=false;show('res')}
+
+function votesFor(q){const p=people();const c=q.o.map(()=>0);let n=0;const who=[];for(const id in p){const a=(p[id].answers||{})[q.id];if(a&&a.length){n++;a.forEach(i=>{if(c[i]!==undefined)c[i]++});who.push(nm(id)+' → '+a.map(i=>L[i]).join(', '))}}return{c,n,who}}
+
+function qHTML(q,pos,opts){
+ const sel=S.answers[q.id]||[],multi=q.a.length>1,reveal=opts.reveal,v=reveal?votesFor(q):null;
+ let h=`<div class="qmeta"><span><b style="color:var(--ink)">Pregunta ${pos+1} de 65</b></span><span><span class="sw" style="display:inline-block;width:10px;height:10px;margin:0 6px 0 0;background:${DOM[q.d][2]}"></span>Dominio ${q.d}: ${DOM[q.d][0]}</span>${S.flags.includes(q.id)?'<span style="color:var(--d4)">Marcada para revisar</span>':''}</div>`;
+ h+=`<p class="qtext">${esc(q.q)}</p>`+(multi?`<p class="choose">(Elija ${NUM[q.a.length]}.)</p>`:'<p class="choose" style="color:var(--mute);font-weight:500">Elija una respuesta.</p>');
+ h+=q.o.map((o,i)=>{let cls='opt';if(sel.includes(i))cls+=' sel';if(reveal){if(q.a.includes(i))cls+=' right';else if(sel.includes(i))cls+=' wrong'}
+  const pct=v&&v.n?Math.round(100*v.c[i]/v.n):0;
+  return `<label class="${cls}"><input type="${multi?'checkbox':'radio'}" name="o_${q.id}" data-q="${q.id}" data-i="${i}" ${sel.includes(i)?'checked':''} ${opts.lock?'disabled':''}><span class="lt">${L[i]}</span><span>${esc(o)}</span>${v?`<div class="vote"><div class="b"><i style="width:${pct}%"></i></div><span>${pct}%</span></div>`:''}</label>`}).join('');
+ if(reveal){const ok=sameSet(sel,q.a);h+=`<div class="expl"><p class="verdict ${ok?'ok':'bad'}">${ok?'Correcta.':sel.length?'Incorrecta.':'Sin responder.'} Respuesta: ${q.a.map(i=>L[i]).join(', ')}</p><p>${esc(q.e)}</p><p class="small mute">Votos de la sala: ${v.n} persona${v.n===1?'':'s'} respondió esta pregunta${v.who.length?' · '+esc(v.who.join(' · ')):''}</p></div>`}
+ else if(multi)h+=`<p class="small mute">Seleccionadas: ${sel.length} de ${q.a.length}</p>`;
+ return h;
+}
+
+function renderExam(){
+ const q=qOf(cur),prac=S.mode==='practice',chk=!!S.checked[q.id];
+ $('#qCard').innerHTML=qHTML(q,cur,{reveal:prac&&chk,lock:prac&&chk});
+ $('#modeTag').textContent=prac?'Práctica':'Examen';
+ const n=nAns(S);$('#progBar').style.width=(100*n/65)+'%';$('#progTxt').textContent=n+' de 65 respondidas';
+ $('#bPrev').disabled=cur===0;$('#bNext').textContent=cur===64?'Revisar y finalizar':'Siguiente →';
+ $('#bFlag').textContent=S.flags.includes(q.id)?'Quitar marca':'Marcar para revisar';
+ $('#bCheck').classList.toggle('hide',!prac);$('#bCheck').disabled=chk||!(S.answers[q.id]||[]).length;
+ $('#nav').innerHTML=ORDER.map((qi,p)=>{const x=Q[qi];let c='';const a=S.answers[x.id];if(prac&&S.checked[x.id])c=sameSet(a,x.a)?'r':'w';else if(a&&a.length)c='ans';if(S.flags.includes(x.id))c+=' fl';if(p===cur)c+=' cur';return `<button class="${c}" data-p="${p}" aria-label="Pregunta ${p+1}">${p+1}</button>`}).join('');
+ const p=people();const m=Object.keys(p).filter(id=>id!==(me||'local'));
+ $('#mates').textContent=m.length?'En la sala: '+m.map(id=>nm(id)+' '+(p[id].finished?'terminó ('+(p[id].result?p[id].result.scaled:'')+')':nAns(p[id])+'/65')).join(' · '):'';
+ tick();
+}
+function tick(){if(view!=='exam')return;const t=$('#timer');if(S.mode==='exam'){const r=S.deadline-Date.now();t.textContent=fmtT(r);t.classList.toggle('low',r<10*60*1000);if(r<=0&&!S.finished)finish()}else{t.textContent=fmtT(Date.now()-S.startedAt);t.classList.remove('low')}}
+
+function renderRes(){
+ const r=S.result||grade(S.answers);
+ $('#resWhen').textContent=(S.mode==='exam'?'Examen':'Práctica')+' · '+fmtD((S.history.slice(-1)[0]||{}).at);
+ $('#resScore').textContent=r.scaled;$('#resScore').className='big '+(r.pass?'ok':'bad');
+ $('#resVerdict').textContent=r.pass?'Aprobado: superas el mínimo de 720.':'No aprobado: te faltan '+(720-r.scaled)+' puntos para 720.';
+ $('#resDetail').textContent=r.correct+' de '+r.total+' correctas ('+Math.round(100*r.correct/r.total)+' %). Para 720 necesitas unas 45 de 65.';
+ $('#resDoms').innerHTML=[1,2,3,4].map(d=>{const [c,t]=r.by[d];const pc=Math.round(100*c/t);return `<div class="dbar"><div class="t"><span>D${d} · ${DOM[d][0]} <span class="mute">(${DOM[d][1]} %)</span></span><b>${c}/${t} · ${pc} %</b></div><div class="b"><i style="width:${pc}%;background:${pc>=70?'var(--ok)':pc>=55?'var(--d4)':'var(--bad)'}"></i></div></div>`}).join('');
+ renderSala('#resSala');
+ const hist=(S.history||[]).slice().reverse();if(hist.length>1)$('#resSala').insertAdjacentHTML('beforeend','<div class="small mute">Tus intentos: '+hist.map(h=>esc(h.scaled)+(h.pass?' ✓':'')+' ('+fmtD(h.at)+')').join(' · ')+'</div>');
+ $('#fAll').className=onlyWrong?'':'pri';$('#fWrong').className=onlyWrong?'pri':'';
+ $('#review').innerHTML=ORDER.map((qi,p)=>({q:Q[qi],p})).filter(x=>!onlyWrong||!sameSet(S.answers[x.q.id]||[],x.q.a)).map(x=>`<div class="rv">${qHTML(x.q,x.p,{reveal:true,lock:true})}</div>`).join('')||'<p class="mute">No fallaste ninguna. Buen trabajo.</p>';
+}
+function render(){if(view==='start')renderStart();else if(view==='exam')renderExam();else renderRes()}
+
+function ask(t,yes){$('#dlgTxt').textContent=t;const d=$('#dlg');try{d.showModal()}catch(e){return yes()}$('#dlgYes').onclick=()=>{d.close();yes()};$('#dlgNo').onclick=()=>d.close()}
+
+document.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;const id=t.id;
+ if(id==='sExam')return S.mode&&!S.finished?ask('Tienes un intento en curso. ¿Empezar un examen nuevo y descartarlo?',()=>start('exam')):start('exam');
+ if(id==='sPrac')return S.mode&&!S.finished?ask('Tienes un intento en curso. ¿Empezar una práctica nueva y descartarlo?',()=>start('practice')):start('practice');
+ if(id==='sResume')return show('exam');if(id==='sResults')return show('res');
+ if(id==='bHome'||id==='bHome2')return show('start');
+ if(id==='bPrev'&&cur>0){cur--;return renderExam()}
+ if(id==='bNext'){if(cur<64){cur++;renderExam();return window.scrollTo(0,0)}return $('#bFinish').click()}
+ if(id==='bFlag'){const q=qOf(cur);S.flags=S.flags.includes(q.id)?S.flags.filter(x=>x!==q.id):S.flags.concat(q.id);save();return renderExam()}
+ if(id==='bCheck'){S.checked[qOf(cur).id]=true;save();return renderExam()}
+ if(id==='bFinish'){const n=nAns(S),f=S.flags.length;return ask(`Has respondido ${n} de 65${f?' y tienes '+f+' marcadas':''}. Las preguntas sin responder cuentan como incorrectas. ¿Finalizar y calificar?`,finish)}
+ if(id==='bNewExam')return start('exam');if(id==='bNewPrac')return start('practice');
+ if(id==='fAll'||id==='fWrong'){onlyWrong=id==='fWrong';return renderRes()}
+ if(t.dataset.p!==undefined){cur=+t.dataset.p;renderExam();$('#qCard').scrollIntoView({block:'start'})}
+});
+function pick(qid,i){const q=Q.find(x=>x.id===qid);if(S.finished||(S.mode==='practice'&&S.checked[qid]))return;let a=(S.answers[qid]||[]).slice();if(q.a.length>1){a=a.includes(i)?a.filter(x=>x!==i):a.concat(i).sort()}else a=[i];S.answers[qid]=a;save();renderExam()}
+document.addEventListener('change',e=>{const t=e.target;if(t.dataset&&t.dataset.q&&view==='exam')pick(t.dataset.q,+t.dataset.i)});
+document.addEventListener('keydown',e=>{if(view!=='exam'||$('#dlg').open||e.target.matches('input[type=text],textarea'))return;if(e.key==='ArrowRight'&&cur<64){cur++;renderExam()}else if(e.key==='ArrowLeft'&&cur>0){cur--;renderExam()}else{const i=L.indexOf(e.key.toUpperCase());const q=qOf(cur);if(i>=0&&i<q.o.length)pick(q.id,i)}});
+setInterval(tick,1000);
+
+loadLocal();
+show('start');
+
+(async()=>{
+ const timer=setTimeout(()=>{if(!connected)setSalaState('No se pudo conectar con la sala todavía; tus respuestas se guardan en este navegador.')},10000);
+ try{user=await claude.use('user');db=await claude.use('db')}catch(e){}
+ if(!db||!user){clearTimeout(timer);setSalaState('Sala no disponible aquí: se guarda solo en este navegador.');return}
+ try{me=await user.id()}catch(e){}
+ if(!me){clearTimeout(timer);setSalaState('Inicia sesión para unirte a la sala.');return}
+ try{const w=await user.can('data.write');canWrite=w!==false}catch(e){canWrite=true}
+ db.collection('attempts').onSnapshot(async snap=>{
+  const o={};let mine=null;snap.docs.forEach(d=>{if(!d.exists)return;const x=d.data();if(d.id===me)mine=x;else o[d.id]=x});others=o;
+  if(!adopted&&!snap.metadata.fromCache){adopted=true;if(mine&&(!S.mode||(mine.startedAt||0)>=(S.startedAt||0))){S=Object.assign(blank(),JSON.parse(JSON.stringify(mine)));saveLocal()}else if(S.mode)save()}
+  if(!snap.metadata.fromCache){connected=true;clearTimeout(timer);setSalaState(canWrite?'Conectado · '+(Object.keys(o).length+1)+' en la sala':'Solo lectura: pide acceso de Colaborador para guardar en la sala.')}
+  const ids=Object.keys(o).filter(id=>!names[id]);
+  if(ids.length){try{const ps=await user.profiles(ids);ids.forEach(id=>{names[id]=(ps[id]&&ps[id].name)||'Compañero'})}catch(e){}}
+  render();
+ },e=>{clearTimeout(timer);setSalaState('Se perdió la conexión con la sala; se sigue guardando en este navegador.')});
+})();
+}
+</script>
+</body>
+</html>
